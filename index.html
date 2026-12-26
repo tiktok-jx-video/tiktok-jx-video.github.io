@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>tiktok - Short Funny Videos</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-main: #0b0b0b;
+      --bg-card: #161616;
+      --accent-pink: #fe2c55;
+      --accent-cyan: #25f4ee;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      background-color: var(--bg-main);
+      color: #ffffff;
+      font-family: 'Cairo', 'Inter', sans-serif;
+      overflow: hidden;
+    }
+
+    /* tiktok logo styling matching user's reference image */
+    .tiktok-logo {
+      font-family: 'Inter', 'Cairo', sans-serif;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #f8fafc;
+      text-shadow:
+        -1.5px 0 0 rgba(37, 244, 238, 0.72),
+        1.5px 0 0 rgba(254, 44, 85, 0.72),
+        0 0 14px rgba(255, 255, 255, 0.25);
+    }
+
+    /* Snap scroll vertical feed container */
+    .feed-scroll {
+      scroll-snap-type: y mandatory;
+      overflow-y: scroll;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .feed-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .video-slide {
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+    }
+
+    /* Subtle float animation for scene emojis */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-8px) scale(1.04); }
+    }
+    .animate-float-slow {
+      animation: floatSlow 3.2s ease-in-out infinite;
+    }
+
+    /* Custom scrollbar for drawers/lists */
+    .thin-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: #2f2f2f;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-[#0b0b0b] text-white select-none">
+
+  <!-- Top Header Bar with tiktok Logo -->
+  <header id="app-header" class="fixed top-0 left-0 right-0 z-30 h-14 px-4 flex items-center justify-between bg-[#0b0b0b]/85 backdrop-blur-md border-b border-white/10">
+    <div class="flex items-center gap-3">
+      <button id="header-logo-btn" class="tiktok-logo text-2xl leading-none focus:outline-none" dir="ltr">tiktok</button>
+      <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#fe2c55]/15 text-[#fe2c55] border border-[#fe2c55]/30">
+        فيديوهات ومقالب 😂
+      </span>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button id="joke-of-day-btn" class="px-3 py-1.5 rounded-full text-xs font-bold bg-[#1c1c1c] hover:bg-[#262626] border border-white/10 text-[#25f4ee] transition">
+        نكتة اليوم ✨
+      </button>
+      <button id="logout-btn" class="hidden px-3 py-1.5 rounded-full text-xs font-semibold bg-[#1c1c1c] hover:bg-[#2a2a2a] border border-white/10 text-neutral-300 transition">
+        خروج
+      </button>
+    </div>
+  </header>
+
+  <!-- Login Screen (Username + Password only, dark TikTok-inspired layout) -->
+  <main id="login-screen" class="min-h-screen w-full flex flex-col items-center justify-center px-4 pt-14 pb-8 bg-[#121212]">
+    <div class="w-full max-w-md flex flex-col items-center">
+      <div class="tiktok-logo text-4xl mb-2" dir="ltr">tiktok</div>
+      <h1 class="text-2xl font-extrabold text-white mb-6">Log in</h1>
+
+      <form id="login-form" class="w-full space-y-3.5" novalidate>
+        <div class="flex items-center justify-between text-xs text-neutral-300">
+          <label for="login-username" class="font-semibold">اسم المستخدم (Username)</label>
+          <span class="text-neutral-400">حساب سريع</span>
+        </div>
+
+        <div class="relative">
+          <input
+            id="login-username"
+            type="text"
+            dir="ltr"
+            autocomplete="username"
+            placeholder="Enter your username"
+            class="w-full h-12 px-4 rounded-md bg-[#262626] text-white placeholder-neutral-400 text-sm border border-transparent focus:border-neutral-500 focus:outline-none transition text-left"
+          />
+        </div>
+
+        <div class="relative">
+          <input
+            id="login-password"
+            type="password"
+            dir="ltr"
+            autocomplete="current-password"
+            placeholder="Enter your password"
+            class="w-full h-12 pl-12 pr-4 rounded-md bg-[#262626] text-white placeholder-neutral-400 text-sm border border-transparent focus:border-neutral-500 focus:outline-none transition text-left"
+          />
+          <button
+            type="button"
+            id="toggle-password-btn"
+            aria-label="إظهار أو إخفاء كلمة المرور"
+            class="absolute inset-y-0 left-0 px-3 flex items-center text-neutral-400 hover:text-white transition"
+          >
+            <svg id="eye-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+          </button>
+        </div>
+
+        <p id="login-error" class="hidden text-xs text-[#fe2c55] font-semibold text-right"></p>
+
+        <button
+          type="submit"
+          class="w-full h-12 mt-2 rounded-md bg-[#2f2f2f] hover:bg-[#3a3a3a] active:scale-[0.99] text-neutral-200 font-bold text-sm transition cursor-pointer"
+        >
+          Log in
+        </button>
+      </form>
+
+      <button
+        type="button"
+        id="guest-login-btn"
+        class="mt-5 text-xs text-neutral-400 hover:text-white transition cursor-pointer"
+      >
+        &lt; الدخول كضيف بدون حساب
+      </button>
+    </div>
+  </main>
+
+  <!-- Main App Shell (Hidden until login) -->
+  <div id="main-app" class="hidden h-screen w-full pt-14 pb-16 flex flex-col bg-[#0b0b0b]">
+
+    <!-- 1. Home Feed Tab -->
+    <section id="tab-home" class="relative flex-1 w-full overflow-hidden flex flex-col">
+      <!-- Category Filter Bar -->
+      <div id="category-bar" class="z-20 w-full px-3 py-2 flex items-center gap-2 overflow-x-auto bg-[#0b0b0b]/80 backdrop-blur border-b border-white/5 shrink-0"></div>
+
+      <!-- Vertical Snap Feed -->
+      <div id="feed-container" class="feed-scroll flex-1 w-full"></div>
+    </section>
+
+    <!-- 2. Explore Tab -->
+    <section id="tab-explore" class="hidden flex-1 w-full overflow-y-auto thin-scroll p-4 space-y-4">
+      <div class="max-w-3xl mx-auto space-y-4">
+        <div class="relative">
+          <input
+            id="explore-search"
+            type="text"
+            placeholder="ابحث عن مشهد مضحك، ميمز، أو اسم صانع محتوى..."
+            class="w-full h-11 px-4 rounded-xl bg-[#181818] border border-white/10 text-sm text-white placeholder-neutral-400 focus:outline-none focus:border-[#25f4ee]"
+          />
+        </div>
+        <h2 class="text-base font-extrabold text-white">المقترحات والتريند 🔥</h2>
+        <div id="explore-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- 3. Stats & Admin Moderation Tab (Protected by Admin PIN) -->
+    <section id="tab-stats" class="hidden flex-1 w-full overflow-y-auto thin-scroll p-4">
+      <div class="max-w-3xl mx-auto space-y-4 pb-6">
+
+        <!-- Locked State View -->
+        <div id="stats-locked-view" class="bg-[#161616] border border-white/10 rounded-2xl p-6 text-center space-y-4 mt-4">
+          <div class="w-12 h-12 mx-auto rounded-full bg-[#fe2c55]/15 text-[#fe2c55] flex items-center justify-center text-2xl">
+            🔒
+          </div>
+          <div class="space-y-1">
+            <h2 class="text-lg font-extrabold">لوحة الإحصائيات والتحكم (Admin)</h2>
+            <p class="text-xs text-neutral-400">أدخل الرمز السري لصاحب الموقع لفتح الإحصائيات وإدارة الحسابات والفيديوهات</p>
+          </div>
+          <form id="admin-pin-form" class="max-w-xs mx-auto space-y-3">
+            <input
+              id="admin-pin-input"
+              type="password"
+              dir="ltr"
+              placeholder="Admin PIN (default: 2026)"
+              class="w-full h-11 px-4 rounded-xl bg-[#222222] border border-white/10 text-center text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-[#25f4ee]"
+            />
+            <p id="pin-error-msg" class="hidden text-xs text-[#fe2c55] font-semibold">الرمز السري غير صحيح</p>
+            <button
+              type="submit"
+              class="w-full h-11 rounded-xl bg-[#fe2c55] hover:bg-[#e3254b] text-white text-sm font-bold transition cursor-pointer"
+            >
+              فتح لوحة التحكم
+            </button>
+          </form>
+        </div>
+
+        <!-- Unlocked Admin Dashboard View -->
+        <div id="stats-unlocked-view" class="hidden space-y-4">
+          <div class="flex items-center justify-between bg-[#161616] border border-white/10 rounded-2xl px-4 py-3">
+            <div>
+              <h2 class="text-base font-extrabold">لوحة إحصائيات tiktok وإدارة الحسابات</h2>
+              <p class="text-[11px] text-neutral-400">عرض أسماء الداخلين وسجل الدخول وحظر الحسابات وحذف الفيديوهات (بدون تخزين كلمات مرور)</p>
+            </div>
+            <button
+              id="lock-stats-btn"
+              class="px-3 py-1.5 rounded-xl bg-[#242424] hover:bg-[#303030] text-xs font-bold text-neutral-200 transition cursor-pointer"
+            >
+              قفل 🔒
+            </button>
+          </div>
+
+          <!-- Summary Cards -->
+          <div class="grid grid-cols-3 gap-3">
+            <div class="bg-[#161616] border border-white/10 rounded-2xl p-3.5 text-center">
+              <div class="text-[11px] text-neutral-400 mb-1">إجمالي الزيارات</div>
+              <div id="stat-total-visits" class="text-xl font-black text-[#25f4ee]">0</div>
+            </div>
+            <div class="bg-[#161616] border border-white/10 rounded-2xl p-3.5 text-center">
+              <div class="text-[11px] text-neutral-400 mb-1">حسابات دخلت</div>
+              <div id="stat-unique-users" class="text-xl font-black text-white">0</div>
+            </div>
+            <div class="bg-[#161616] border border-white/10 rounded-2xl p-3.5 text-center">
+              <div class="text-[11px] text-neutral-400 mb-1">إجمالي التفاعل</div>
+              <div id="stat-total-reactions" class="text-xl font-black text-[#fe2c55]">0</div>
+            </div>
+          </div>
+
+          <!-- Login Log & Account Management Table -->
+          <div class="bg-[#161616] border border-white/10 rounded-2xl overflow-hidden">
+            <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between">
+              <h3 class="text-sm font-bold">سجل الدخول وإدارة الحسابات</h3>
+              <span class="text-[11px] text-neutral-400">بدون كلمات مرور</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-right text-xs">
+                <thead class="bg-[#111111] text-neutral-400">
+                  <tr>
+                    <th class="px-3 py-2.5 font-semibold">اسم المستخدم</th>
+                    <th class="px-3 py-2.5 font-semibold text-center">مرات الدخول</th>
+                    <th class="px-3 py-2.5 font-semibold">آخر دخول</th>
+                    <th class="px-3 py-2.5 font-semibold text-center">إدارة</th>
+                  </tr>
+                </thead>
+                <tbody id="stats-login-table" class="divide-y divide-white/5">
+                  <tr>
+                    <td colspan="4" class="text-center py-6 text-neutral-400">لا توجد تسجيلات دخول بعد</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- User Account Inspector -->
+          <div id="admin-user-inspector" class="hidden bg-[#161616] border border-[#25f4ee]/30 rounded-2xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-[#25f4ee]">تفاصيل الحساب المحدد</h3>
+              <button id="close-inspector-btn" class="text-xs text-neutral-400 hover:text-white cursor-pointer">إغلاق ✕</button>
+            </div>
+            <div id="inspector-body" class="text-xs text-neutral-200 space-y-1.5"></div>
+          </div>
+
+          <!-- Videos Moderation & Top Reactions -->
+          <div class="bg-[#161616] border border-white/10 rounded-2xl p-4 space-y-3">
+            <h3 class="text-sm font-bold">إدارة الفيديوهات والأكثر تفاعلاً</h3>
+            <div id="stats-top-videos" class="space-y-2.5"></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 4. Profile Tab -->
+    <section id="tab-profile" class="hidden flex-1 w-full overflow-y-auto thin-scroll p-4">
+      <div class="max-w-2xl mx-auto space-y-5 pb-6">
+        <div class="bg-[#161616] border border-white/10 rounded-2xl p-5 flex flex-col items-center text-center space-y-2">
+          <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-[#fe2c55] to-[#25f4ee] flex items-center justify-center text-2xl font-black text-black">
+            😂
+          </div>
+          <h2 id="profile-username" class="text-lg font-extrabold" dir="ltr">@guest</h2>
+          <p class="text-xs text-neutral-400">عضو في مجتمع tiktok للكوميديا والضحك</p>
+          <div class="grid grid-cols-3 gap-4 w-full pt-3 border-t border-white/10 text-center">
+            <div>
+              <div id="profile-posts-count" class="text-base font-extrabold">0</div>
+              <div class="text-[11px] text-neutral-400">منشوراتي</div>
+            </div>
+            <div>
+              <div id="profile-likes-count" class="text-base font-extrabold">0</div>
+              <div class="text-[11px] text-neutral-400">إعجاباتي</div>
+            </div>
+            <div>
+              <div id="profile-saved-count" class="text-base font-extrabold">0</div>
+              <div class="text-[11px] text-neutral-400">المحفوظات</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 border-b border-white/10 pb-2">
+          <button data-ptab="mine" class="ptab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-black cursor-pointer">منشوراتي</button>
+          <button data-ptab="liked" class="ptab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1a1a1a] text-neutral-300 cursor-pointer">أعجبني</button>
+          <button data-ptab="saved" class="ptab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1a1a1a] text-neutral-300 cursor-pointer">المحفوظات</button>
+        </div>
+
+        <div id="profile-videos-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- Bottom Navigation Bar -->
+    <nav id="bottom-nav" class="fixed bottom-0 left-0 right-0 z-30 h-16 px-2 bg-[#0e0e0e]/95 backdrop-blur-md border-t border-white/10 flex items-center justify-around">
+      <button data-tab="home" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-white cursor-pointer">
+        <span class="text-lg leading-none">🏠</span>
+        <span class="text-[11px] font-bold">الرئيسية</span>
+      </button>
+
+      <button data-tab="explore" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-neutral-400 hover:text-white cursor-pointer">
+        <span class="text-lg leading-none">🔍</span>
+        <span class="text-[11px] font-semibold">استكشف</span>
+      </button>
+
+      <button id="open-upload-btn" class="flex items-center justify-center w-12 h-8 rounded-xl bg-gradient-to-r from-[#25f4ee] via-white to-[#fe2c55] text-black font-black text-xl shadow-lg active:scale-95 transition cursor-pointer">
+        +
+      </button>
+
+      <button data-tab="stats" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-neutral-400 hover:text-white cursor-pointer">
+        <span class="text-lg leading-none">📊</span>
+        <span class="text-[11px] font-semibold">الإحصائيات</span>
+      </button>
+
+      <button data-tab="profile" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-neutral-400 hover:text-white cursor-pointer">
+        <span class="text-lg leading-none">👤</span>
+        <span class="text-[11px] font-semibold">حسابي</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Comments Slide-up Drawer -->
+  <div id="comments-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-end justify-center">
+    <div class="w-full max-w-lg bg-[#161616] border-t border-white/15 rounded-t-3xl p-4 space-y-3 max-h-[75vh] flex flex-col">
+      <div class="flex items-center justify-between pb-2 border-b border-white/10">
+        <h3 id="comments-title" class="text-sm font-extrabold">التعليقات (0)</h3>
+        <button id="close-comments-btn" class="text-xs px-2.5 py-1 rounded-lg bg-[#242424] hover:bg-[#323232] text-neutral-200 cursor-pointer">إغلاق ✕</button>
+      </div>
+
+      <div id="comments-list" class="flex-1 overflow-y-auto thin-scroll space-y-2.5 py-1"></div>
+
+      <form id="comment-form" class="flex items-center gap-2 pt-2 border-t border-white/10">
+        <input
+          id="comment-input"
+          type="text"
+          placeholder="اكتب تعليقاً مضحكاً..."
+          class="flex-1 h-10 px-3.5 rounded-xl bg-[#222222] border border-white/10 text-xs text-white placeholder-neutral-400 focus:outline-none focus:border-[#25f4ee]"
+        />
+        <button type="submit" class="h-10 px-4 rounded-xl bg-[#fe2c55] hover:bg-[#e3254b] text-xs font-bold text-white transition cursor-pointer">
+          إرسال
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Upload Video Modal -->
+  <div id="upload-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-[#161616] border border-white/15 rounded-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold">إضافة فيديو أو مشهد جديد</h3>
+        <button id="close-upload-btn" class="text-xs px-2.5 py-1 rounded-lg bg-[#242424] text-neutral-300 cursor-pointer">✕</button>
+      </div>
+
+      <form id="upload-form" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-neutral-300 mb-1">وصف المشهد / النكتة</label>
+          <input
+            id="upload-caption"
+            type="text"
+            placeholder="مثال: مقلب صحبي في الامتحان 😂"
+            class="w-full h-10 px-3 rounded-xl bg-[#222222] border border-white/10 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-[#25f4ee]"
+          />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-neutral-300 mb-1">التصنيف</label>
+            <select
+              id="upload-category"
+              class="w-full h-10 px-3 rounded-xl bg-[#222222] border border-white/10 text-xs text-white focus:outline-none"
+            >
+              <option value="مضحك">مضحك</option>
+              <option value="ميمز">ميمز</option>
+              <option value="تريند">تريند</option>
+              <option value="كوميديا">كوميديا</option>
+              <option value="مقالب">مقالب</option>
+              <option value="حيوانات">حيوانات</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-neutral-300 mb-1">إيموجي المشهد</label>
+            <input
+              id="upload-emoji"
+              type="text"
+              value="😂"
+              maxlength="4"
+              class="w-full h-10 px-3 rounded-xl bg-[#222222] border border-white/10 text-center text-base text-white focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          class="w-full h-11 rounded-xl bg-[#fe2c55] hover:bg-[#e3254b] text-sm font-bold text-white transition cursor-pointer"
+        >
+          نشر في tiktok
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Joke of the Day Modal -->
+  <div id="joke-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-[#161616] border border-white/15 rounded-2xl p-5 text-center space-y-4">
+      <div class="text-3xl">🤣</div>
+      <h3 class="text-base font-extrabold text-[#25f4ee]">نكتة اليوم من tiktok</h3>
+      <p id="joke-text" class="text-sm text-neutral-200 leading-relaxed"></p>
+      <div class="flex items-center justify-center gap-2 pt-1">
+        <button id="next-joke-btn" class="px-4 py-2 rounded-xl bg-[#242424] hover:bg-[#303030] text-xs font-bold text-white cursor-pointer">
+          نكتة تانية 🔄
+        </button>
+        <button id="close-joke-btn" class="px-4 py-2 rounded-xl bg-[#fe2c55] text-xs font-bold text-white cursor-pointer">
+          تمام
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-banner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[#1e1e1e] border border-white/15 text-xs font-bold text-white shadow-xl"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      updateDoc,
+      onSnapshot,
+      collection,
+      increment,
+      arrayUnion
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Admin PIN code to protect Stats & Moderation panel
+    const ADMIN_PIN = "2026";
+
+    // Firebase environment setup with safe fallback
+    const appId = typeof __app_id !== "undefined" ? __app_id : "tiktok-app";
+    let db = null;
+    let auth = null;
+    let fbUser = null;
+    let fbReady = false;
+
+    async function initFirebase() {
+      try {
+        if (typeof __firebase_config === "undefined" || !__firebase_config) return;
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          fbUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          fbUser = cred.user;
+        }
+        fbReady = true;
+        subscribeStats();
+      } catch (err) {
+        console.warn("Firebase unavailable or running in local preview mode:", err);
+      }
+    }
+
+    // Application state in memory + Firebase sync
+    let currentUser = null;
+    let isAdminUnlocked = false;
+    let activeCategory = "الكل";
+    let activeProfileTab = "mine";
+    let activeCommentVideoId = null;
+    let loginRecords = [];
+    let blockedUsers = [];
+    let totalVisitsCount = 0;
+
+    const categories = ["الكل", "مضحك", "ميمز", "تريند", "كوميديا", "مقالب", "حيوانات"];
+
+    const jokesList = [
+      "مرة واحد بخيل ابنه قاله: بابا أنا نجحت وجبت 99%.. قاله: طب والـ 1% اللي ضاع ده هتحاسبني عليه إمتى؟ 😂",
+      "مرة مدرس سأل طالب: لو معاك 10 جنيه وأخدت منك 6 جنيه هيتبقى معاك كام؟ قاله: 10 جنيه يا أستاذ.. قاله ليه؟ قاله عشان مش هديك حاجة 😂",
+      "واحد صاحبه بيقوله: أنا حاسس إن محدش طايقني.. قاله: متقولش كده، إحنا لسه ما عرفناكش كويس 😂",
+      "مرة فرخة سألت ديك: هو إحنا ليه بنصحي بدري؟ قالها: عشان نلحق الكوميكس قبل ما تخلص 😂"
+    ];
+    let currentJokeIndex = 0;
+
+    let videos = [
+      {
+        id: 1,
+        creator: "@ramadan_scenes",
+        caption: "المشهد ده عمره ما فشل يضحكني.. خناقة الوضوء في رمضان 😂",
+        subtext: "صايم ولا فاطر يا عم؟ 😂🚿",
+        category: "كوميديا",
+        gradient: "from-[#1e293b] via-[#334155] to-[#09090b]",
+        mainEmoji: "🚿",
+        likes: 28400,
+        laughs: 14200,
+        liked: false,
+        laughed: false,
+        saved: false,
+        following: true,
+        isMine: false,
+        comments: [
+          { user: "@ahmed", text: "صايم ولا فاطر يا عم 😂" }
+        ]
+      },
+      {
+        id: 2,
+        creator: "@kora_night",
+        caption: "بعلمكم بابا جه.. لقطات الكورة في الملعب 🔥⚽",
+        subtext: "ألف باء تاء.. بعلمكم بابا جه ⚽🔥",
+        category: "تريند",
+        gradient: "from-[#064e3b] via-[#14532d] to-[#09090b]",
+        mainEmoji: "⚽",
+        likes: 21900,
+        laughs: 8600,
+        liked: false,
+        laughed: false,
+        saved: false,
+        following: true,
+        isMine: false,
+        comments: []
+      },
+      {
+        id: 3,
+        creator: "@fagrsheriff",
+        caption: "بنصور كوبون صفاء.. عسل بـ 4000 جنيه وكيوت شحن والفار 😂",
+        subtext: "عسل بـ 4000 جنيه وكيوت شحن والفار 😂🍯",
+        category: "ميمز",
+        gradient: "from-[#1e1b4b] via-[#312e81] to-[#0f172a]",
+        mainEmoji: "🍯",
+        likes: 34500,
+        laughs: 19100,
+        liked: false,
+        laughed: false,
+        saved: false,
+        following: false,
+        isMine: false,
+        comments: [
+          { user: "@sara", text: "كيوت شحن دي موتتني 😂" }
+        ]
+      },
+      {
+        id: 4,
+        creator: "@eslamkalo_",
+        caption: "حالي معاها بعد الأهلي ما كسب 😂❤️🦅",
+        subtext: "بعد فوز الأهلي.. الفرحة واصلة السما 🦅❤️😂",
+        category: "مضحك",
+        gradient: "from-[#450a0a] via-[#7f1d1d] to-[#111827]",
+        mainEmoji: "🦅",
+        likes: 39800,
+        laughs: 16500,
+        liked: false,
+        laughed: false,
+        saved: false,
+        following: true,
+        isMine: false,
+        comments: []
+      }
+    ];
+
+    // Helper functions
+    function formatNum(num) {
+      if (num >= 1000000) return (num / 1000000).toFixed(1).replace(/\.0$/, "") + "M";
+      if (num >= 1000) return (num / 1000).toFixed(1).replace(/\.0$/, "") + "K";
+      return String(num);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast-banner");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        el.classList.add("hidden");
+      }, 2200);
+    }
+
+    function subscribeStats() {
+      if (!fbReady || !fbUser) return;
+      const loginCol = collection(db, "artifacts", appId, "public", "data", "login_records");
+      onSnapshot(loginCol, (snapshot) => {
+        loginRecords = [];
+        totalVisitsCount = 0;
+        snapshot.forEach((docSnap) => {
+          const data = docSnap.data();
+          loginRecords.push(data);
+          totalVisitsCount += Number(data.loginCount || 0);
+        });
+        loginRecords.sort((a, b) => (b.lastLoginMs || 0) - (a.lastLoginMs || 0));
+        renderStats();
+      }, (error) => {
+        console.error("Stats listener error:", error);
+      });
+
+      const blockedCol = collection(db, "artifacts", appId, "public", "data", "blocked_users");
+      onSnapshot(blockedCol, (snapshot) => {
+        blockedUsers = [];
+        snapshot.forEach((docSnap) => {
+          const data = docSnap.data();
+          if (data.blocked) blockedUsers.push(data.username);
+        });
+        renderStats();
+      }, (error) => {
+        console.error("Blocked users listener error:", error);
+      });
+    }
+
+    // Record username login (never stores or displays password)
+    async function recordLogin(username) {
+      const cleanUser = username.trim().replace(/^@/, "") || "guest";
+      if (blockedUsers.includes(cleanUser)) {
+        return false;
+      }
+
+      const now = new Date();
+      const timestampStr = now.toLocaleString("ar-EG", { dateStyle: "short", timeStyle: "short" });
+      const nowMs = now.getTime();
+
+      const existing = loginRecords.find(r => r.username === cleanUser);
+      if (existing) {
+        existing.loginCount = (existing.loginCount || 0) + 1;
+        existing.lastLogin = timestampStr;
+        existing.lastLoginMs = nowMs;
+      } else {
+        loginRecords.unshift({
+          username: cleanUser,
+          loginCount: 1,
+          lastLogin: timestampStr,
+          lastLoginMs: nowMs
+        });
+      }
+      totalVisitsCount++;
+      renderStats();
+
+      if (fbReady && fbUser) {
+        try {
+          const safeId = encodeURIComponent(cleanUser).replace(/\./g, "_");
+          const userDocRef = doc(db, "artifacts", appId, "public", "data", "login_records", safeId);
+          const snap = await getDoc(userDocRef);
+          if (snap.exists()) {
+            await updateDoc(userDocRef, {
+              loginCount: increment(1),
+              lastLogin: timestampStr,
+              lastLoginMs: nowMs,
+              visits: arrayUnion(timestampStr)
+            });
+          } else {
+            await setDoc(userDocRef, {
+              username: cleanUser,
+              loginCount: 1,
+              lastLogin: timestampStr,
+              lastLoginMs: nowMs,
+              visits: [timestampStr]
+            });
+          }
+        } catch (err) {
+          console.error("Error saving login record:", err);
+        }
+      }
+      return true;
+    }
+
+    // Block or unblock user account
+    async function toggleBlockUser(username) {
+      const cleanUser = username.trim().replace(/^@/, "");
+      if (!cleanUser) return;
+      const isBlocked = blockedUsers.includes(cleanUser);
+      if (isBlocked) {
+        blockedUsers = blockedUsers.filter(u => u !== cleanUser);
+        showToast("تم فك الحظر عن @" + cleanUser);
+      } else {
+        blockedUsers.push(cleanUser);
+        showToast("تم حظر @" + cleanUser + " 🚫");
+      }
+      renderStats();
+
+      if (fbReady && fbUser) {
+        try {
+          const safeId = encodeURIComponent(cleanUser).replace(/\./g, "_");
+          const blockDocRef = doc(db, "artifacts", appId, "public", "data", "blocked_users", safeId);
+          await setDoc(blockDocRef, { username: cleanUser, blocked: !isBlocked });
+        } catch (err) {
+          console.error("Error updating block status:", err);
+        }
+      }
+    }
+
+    // Login handlers
+    document.getElementById("toggle-password-btn").addEventListener("click", () => {
+      const pwInput = document.getElementById("login-password");
+      pwInput.type = pwInput.type === "password" ? "text" : "password";
+    });
+
+    function enterApp(username) {
+      const cleanUser = username.trim().replace(/^@/, "") || "guest";
+      if (blockedUsers.includes(cleanUser)) {
+        const errEl = document.getElementById("login-error");
+        errEl.textContent = "هذا الحساب محظور من دخول الموقع";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      currentUser = cleanUser;
+      document.getElementById("profile-username").textContent = "@" + currentUser;
+      recordLogin(currentUser);
+
+      document.getElementById("login-screen").classList.add("hidden");
+      document.getElementById("main-app").classList.remove("hidden");
+      document.getElementById("logout-btn").classList.remove("hidden");
+
+      switchTab("home");
+      renderCategories();
+      renderFeed();
+      renderExplore();
+      renderStats();
+      renderProfile();
+    }
+
+    document.getElementById("login-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const userVal = document.getElementById("login-username").value.trim();
+      const passVal = document.getElementById("login-password").value.trim();
+      const errEl = document.getElementById("login-error");
+
+      if (!userVal || !passVal) {
+        errEl.textContent = "من فضلك اكتب اسم المستخدم وكلمة المرور";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      errEl.classList.add("hidden");
+      enterApp(userVal);
+    });
+
+    document.getElementById("guest-login-btn").addEventListener("click", () => {
+      document.getElementById("login-error").classList.add("hidden");
+      enterApp("guest");
+    });
+
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      currentUser = null;
+      isAdminUnlocked = false;
+      document.getElementById("login-username").value = "";
+      document.getElementById("login-password").value = "";
+      document.getElementById("main-app").classList.add("hidden");
+      document.getElementById("logout-btn").classList.add("hidden");
+      document.getElementById("login-screen").classList.remove("hidden");
+    });
+
+    // Tab navigation
+    function switchTab(tabName) {
+      const tabs = ["home", "explore", "stats", "profile"];
+      tabs.forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tabName);
+      });
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.classList.toggle("text-white", isActive);
+        btn.classList.toggle("text-neutral-400", !isActive);
+      });
+
+      if (tabName === "stats") renderStats();
+      if (tabName === "profile") renderProfile();
+      if (tabName === "explore") renderExplore();
+    }
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById("header-logo-btn").addEventListener("click", () => {
+      if (currentUser) switchTab("home");
+    });
+
+    // Categories bar
+    function renderCategories() {
+      const bar = document.getElementById("category-bar");
+      bar.innerHTML = categories.map(cat => {
+        const active = cat === activeCategory;
+        return `
+          <button
+            data-cat="${cat}"
+            class="cat-pill shrink-0 px-3.5 py-1 rounded-full text-xs font-bold transition cursor-pointer ${
+              active
+                ? "bg-white text-black"
+                : "bg-[#1b1b1b] text-neutral-300 hover:bg-[#262626]"
+            }"
+          >
+            ${cat}
+          </button>
+        `;
+      }).join("");
+
+      bar.querySelectorAll(".cat-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeCategory = btn.dataset.cat;
+          renderCategories();
+          renderFeed();
+        });
+      });
+    }
+
+    // Render vertical video feed
+    function renderFeed() {
+      const container = document.getElementById("feed-container");
+      const filtered = activeCategory === "الكل"
+        ? videos
+        : videos.filter(v => v.category === activeCategory);
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="h-full w-full flex flex-col items-center justify-center text-neutral-400 p-6 text-center">
+            <div class="text-4xl mb-2">😅</div>
+            <p class="text-sm font-bold">مفيش فيديوهات في التصنيف ده حالياً</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(v => `
+        <article class="video-slide relative h-full w-full flex items-center justify-center bg-[#0b0b0b] overflow-hidden">
+          <div class="relative h-full w-full max-w-[460px] mx-auto bg-gradient-to-b ${v.gradient} flex flex-col justify-between p-4 sm:my-2 sm:h-[calc(100%-16px)] sm:rounded-3xl border border-white/10 shadow-2xl overflow-hidden">
+
+            <!-- Top badge -->
+            <div class="z-10 flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-full bg-black/45 backdrop-blur text-[11px] font-bold text-white/90">
+                #${v.category}
+              </span>
+              <span class="px-2.5 py-1 rounded-full bg-black/45 backdrop-blur text-[11px] font-semibold text-[#25f4ee]">
+                tiktok Reel
+              </span>
+            </div>
+
+            <!-- Center scene showcase -->
+            <div class="z-10 flex flex-col items-center justify-center text-center px-4 my-auto space-y-3">
+              <div class="w-24 h-24 rounded-3xl bg-white/10 backdrop-blur-md border border-white/15 flex items-center justify-center text-5xl animate-float-slow shadow-lg">
+                ${v.mainEmoji}
+              </div>
+              <p class="text-base sm:text-lg font-extrabold text-white drop-shadow leading-snug">
+                ${v.caption}
+              </p>
+              <p class="text-xs text-white/80 bg-black/35 px-3.5 py-1.5 rounded-full">
+                ${v.subtext || "اضغط لايك أو ضحكة لتفاعل أسرع 😂"}
+              </p>
+            </div>
+
+            <!-- Bottom caption & Right reaction buttons -->
+            <div class="z-10 flex items-end justify-between gap-3">
+              <div class="flex-1 space-y-2 pb-1">
+                <div class="flex items-center gap-2">
+                  <span class="font-extrabold text-sm text-white" dir="ltr">${v.creator}</span>
+                  <button
+                    data-action="follow"
+                    data-id="${v.id}"
+                    class="feed-act px-2.5 py-0.5 rounded-full text-[11px] font-bold transition cursor-pointer ${
+                      v.following
+                        ? "bg-white/20 text-white"
+                        : "bg-[#fe2c55] text-white"
+                    }"
+                  >
+                    ${v.following ? "متابَع ✓" : "متابعة"}
+                  </button>
+                </div>
+                <p class="text-xs text-white/90 leading-relaxed line-clamp-2">${v.caption}</p>
+              </div>
+
+              <!-- Side action column -->
+              <div class="flex flex-col items-center gap-3.5 shrink-0">
+                <button data-action="like" data-id="${v.id}" class="feed-act flex flex-col items-center gap-0.5 cursor-pointer group">
+                  <div class="w-11 h-11 rounded-full bg-black/45 backdrop-blur flex items-center justify-center text-xl transition group-active:scale-90 ${v.liked ? "text-[#fe2c55] ring-2 ring-[#fe2c55]" : "text-white"}">
+                    ❤️
+                  </div>
+                  <span class="text-[11px] font-bold">${formatNum(v.likes)}</span>
+                </button>
+
+                <button data-action="laugh" data-id="${v.id}" class="feed-act flex flex-col items-center gap-0.5 cursor-pointer group">
+                  <div class="w-11 h-11 rounded-full bg-black/45 backdrop-blur flex items-center justify-center text-xl transition group-active:scale-90 ${v.laughed ? "ring-2 ring-[#25f4ee] bg-[#25f4ee]/20" : ""}">
+                    😂
+                  </div>
+                  <span class="text-[11px] font-bold text-[#25f4ee]">${formatNum(v.laughs)}</span>
+                </button>
+
+                <button data-action="comment" data-id="${v.id}" class="feed-act flex flex-col items-center gap-0.5 cursor-pointer group">
+                  <div class="w-11 h-11 rounded-full bg-black/45 backdrop-blur flex items-center justify-center text-xl transition group-active:scale-90">
+                    💬
+                  </div>
+                  <span class="text-[11px] font-bold">${v.comments.length}</span>
+                </button>
+
+                <button data-action="save" data-id="${v.id}" class="feed-act flex flex-col items-center gap-0.5 cursor-pointer group">
+                  <div class="w-11 h-11 rounded-full bg-black/45 backdrop-blur flex items-center justify-center text-xl transition group-active:scale-90 ${v.saved ? "ring-2 ring-amber-400" : ""}">
+                    ${v.saved ? "🔖" : "📑"}
+                  </div>
+                  <span class="text-[11px] font-bold">${v.saved ? "محفوظ" : "حفظ"}</span>
+                </button>
+
+                <button data-action="share" data-id="${v.id}" class="feed-act flex flex-col items-center gap-0.5 cursor-pointer group">
+                  <div class="w-11 h-11 rounded-full bg-black/45 backdrop-blur flex items-center justify-center text-xl transition group-active:scale-90">
+                    ↗️
+                  </div>
+                  <span class="text-[11px] font-bold">مشاركة</span>
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </article>
+      `).join("");
+
+      container.querySelectorAll(".feed-act").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (blockedUsers.includes(currentUser)) {
+            showToast("حسابك محظور من التفاعل 🚫");
+            return;
+          }
+          const id = Number(btn.dataset.id);
+          const act = btn.dataset.action;
+          const vid = videos.find(item => item.id === id);
+          if (!vid) return;
+
+          if (act === "like") {
+            vid.liked = !vid.liked;
+            vid.likes += vid.liked ? 1 : -1;
+          } else if (act === "laugh") {
+            vid.laughed = !vid.laughed;
+            vid.laughs += vid.laughed ? 1 : -1;
+          } else if (act === "follow") {
+            vid.following = !vid.following;
+            showToast(vid.following ? "تمت متابعة " + vid.creator : "تم إلغاء المتابعة");
+          } else if (act === "save") {
+            vid.saved = !vid.saved;
+            showToast(vid.saved ? "تم حفظ الفيديو في المحفوظات" : "تمت الإزالة من المحفوظات");
+          } else if (act === "comment") {
+            openComments(vid.id);
+            return;
+          } else if (act === "share") {
+            copyShareLink(vid.id);
+            return;
+          }
+
+          renderFeed();
+          renderStats();
+          renderProfile();
+        });
+      });
+    }
+
+    function copyShareLink(videoId) {
+      const link = `${window.location.href.split("#")[0]}#video-${videoId}`;
+      const temp = document.createElement("textarea");
+      temp.value = link;
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand("copy");
+      } catch (_) {}
+      document.body.removeChild(temp);
+      showToast("تم نسخ رابط الفيديو 📋");
+    }
+
+    // Comments drawer logic
+    function openComments(videoId) {
+      activeCommentVideoId = videoId;
+      document.getElementById("comments-modal").classList.remove("hidden");
+      renderComments();
+    }
+
+    function renderComments() {
+      const vid = videos.find(v => v.id === activeCommentVideoId);
+      if (!vid) return;
+      document.getElementById("comments-title").textContent = `التعليقات (${vid.comments.length})`;
+      const list = document.getElementById("comments-list");
+      if (vid.comments.length === 0) {
+        list.innerHTML = `<p class="text-xs text-neutral-400 text-center py-6">لا توجد تعليقات بعد.. كن أول من يعلق 😂</p>`;
+      } else {
+        list.innerHTML = vid.comments.map(c => `
+          <div class="bg-[#222222] rounded-xl p-2.5 text-xs space-y-0.5">
+            <div class="font-bold text-[#25f4ee]" dir="ltr">${c.user}</div>
+            <div class="text-white">${c.text}</div>
+          </div>
+        `).join("");
+      }
+    }
+
+    document.getElementById("close-comments-btn").addEventListener("click", () => {
+      document.getElementById("comments-modal").classList.add("hidden");
+      activeCommentVideoId = null;
+    });
+
+    document.getElementById("comment-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (blockedUsers.includes(currentUser)) {
+        showToast("حسابك محظور من التعليق 🚫");
+        return;
+      }
+      const input = document.getElementById("comment-input");
+      const text = input.value.trim();
+      const vid = videos.find(v => v.id === activeCommentVideoId);
+      if (!text || !vid) return;
+
+      vid.comments.push({ user: "@" + (currentUser || "guest"), text });
+      input.value = "";
+      renderComments();
+      renderFeed();
+    });
+
+    // Upload video modal
+    document.getElementById("open-upload-btn").addEventListener("click", () => {
+      if (blockedUsers.includes(currentUser)) {
+        showToast("حسابك محظور من النشر 🚫");
+        return;
+      }
+      document.getElementById("upload-modal").classList.remove("hidden");
+    });
+
+    document.getElementById("close-upload-btn").addEventListener("click", () => {
+      document.getElementById("upload-modal").classList.add("hidden");
+    });
+
+    document.getElementById("upload-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const caption = document.getElementById("upload-caption").value.trim();
+      const category = document.getElementById("upload-category").value;
+      const emoji = document.getElementById("upload-emoji").value.trim() || "😂";
+
+      if (!caption) {
+        showToast("اكتب وصف المشهد أولاً");
+        return;
+      }
+
+      const newVid = {
+        id: Date.now(),
+        creator: "@" + (currentUser || "guest"),
+        caption,
+        subtext: "تمت الإضافة حديثاً في tiktok 🔥",
+        category,
+        gradient: "from-[#1e1b4b] via-[#581c87] to-[#09090b]",
+        mainEmoji: emoji,
+        likes: 1,
+        laughs: 1,
+        liked: true,
+        laughed: false,
+        saved: false,
+        following: true,
+        isMine: true,
+        comments: []
+      };
+
+      videos.unshift(newVid);
+      document.getElementById("upload-caption").value = "";
+      document.getElementById("upload-modal").classList.add("hidden");
+      activeCategory = "الكل";
+      renderCategories();
+      renderFeed();
+      renderExplore();
+      renderStats();
+      renderProfile();
+      switchTab("home");
+      showToast("تم نشر الفيديو بنجاح 🎉");
+    });
+
+    // Explore tab
+    function renderExplore() {
+      const q = (document.getElementById("explore-search")?.value || "").trim().toLowerCase();
+      const grid = document.getElementById("explore-grid");
+      const matches = videos.filter(v =>
+        !q ||
+        v.caption.toLowerCase().includes(q) ||
+        v.creator.toLowerCase().includes(q) ||
+        v.category.toLowerCase().includes(q)
+      );
+
+      if (matches.length === 0) {
+        grid.innerHTML = `<p class="col-span-full text-center text-xs text-neutral-400 py-8">لا توجد نتائج مطابقة</p>`;
+        return;
+      }
+
+      grid.innerHTML = matches.map(v => `
+        <button data-jump-id="${v.id}" class="explore-card text-right rounded-2xl bg-gradient-to-b ${v.gradient} border border-white/10 p-3.5 flex flex-col justify-between h-44 hover:scale-[1.02] transition cursor-pointer">
+          <span class="self-start text-[10px] px-2 py-0.5 rounded-full bg-black/45 text-white/90">#${v.category}</span>
+          <div class="text-3xl text-center">${v.mainEmoji}</div>
+          <div>
+            <p class="text-xs font-bold line-clamp-2 text-white">${v.caption}</p>
+            <span class="text-[10px] text-white/75" dir="ltr">${v.creator} • ❤️ ${formatNum(v.likes)}</span>
+          </div>
+        </button>
+      `).join("");
+
+      grid.querySelectorAll(".explore-card").forEach(card => {
+        card.addEventListener("click", () => {
+          activeCategory = "الكل";
+          renderCategories();
+          renderFeed();
+          switchTab("home");
+        });
+      });
+    }
+
+    document.getElementById("explore-search").addEventListener("input", renderExplore);
+
+    // Joke of the Day modal
+    document.getElementById("joke-of-day-btn").addEventListener("click", () => {
+      document.getElementById("joke-text").textContent = jokesList[currentJokeIndex];
+      document.getElementById("joke-modal").classList.remove("hidden");
+    });
+
+    document.getElementById("next-joke-btn").addEventListener("click", () => {
+      currentJokeIndex = (currentJokeIndex + 1) % jokesList.length;
+      document.getElementById("joke-text").textContent = jokesList[currentJokeIndex];
+    });
+
+    document.getElementById("close-joke-btn").addEventListener("click", () => {
+      document.getElementById("joke-modal").classList.add("hidden");
+    });
+
+    // Stats & Admin Moderation logic
+    document.getElementById("admin-pin-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const pinVal = document.getElementById("admin-pin-input").value.trim();
+      const errMsg = document.getElementById("pin-error-msg");
+      if (pinVal === ADMIN_PIN) {
+        isAdminUnlocked = true;
+        errMsg.classList.add("hidden");
+        document.getElementById("admin-pin-input").value = "";
+        renderStats();
+        showToast("تم فتح لوحة التحكم بنجاح 🔓");
+      } else {
+        errMsg.classList.remove("hidden");
+      }
+    });
+
+    document.getElementById("lock-stats-btn").addEventListener("click", () => {
+      isAdminUnlocked = false;
+      document.getElementById("admin-user-inspector")?.classList.add("hidden");
+      renderStats();
+      showToast("تم قفل الإحصائيات 🔒");
+    });
+
+    document.getElementById("close-inspector-btn").addEventListener("click", () => {
+      document.getElementById("admin-user-inspector").classList.add("hidden");
+    });
+
+    function renderStats() {
+      const lockedView = document.getElementById("stats-locked-view");
+      const unlockedView = document.getElementById("stats-unlocked-view");
+
+      if (!isAdminUnlocked) {
+        lockedView.classList.remove("hidden");
+        unlockedView.classList.add("hidden");
+        return;
+      }
+
+      lockedView.classList.add("hidden");
+      unlockedView.classList.remove("hidden");
+
+      const totalReactions = videos.reduce((sum, v) => sum + v.likes + v.laughs, 0);
+      document.getElementById("stat-total-visits").textContent = String(totalVisitsCount);
+      document.getElementById("stat-unique-users").textContent = String(loginRecords.length);
+      document.getElementById("stat-total-reactions").textContent = formatNum(totalReactions);
+
+      const tableEl = document.getElementById("stats-login-table");
+      if (loginRecords.length === 0) {
+        tableEl.innerHTML = `<tr><td colspan="4" class="text-center py-6 text-neutral-400">لا توجد تسجيلات دخول بعد</td></tr>`;
+      } else {
+        tableEl.innerHTML = loginRecords.map(r => {
+          const isBlocked = blockedUsers.includes(r.username);
+          return `
+            <tr class="hover:bg-white/[0.03] transition ${isBlocked ? "opacity-65" : ""}">
+              <td class="px-3 py-2.5 font-bold text-white" dir="ltr">
+                @${r.username}
+                ${isBlocked ? '<span class="ml-1.5 text-[10px] bg-[#fe2c55]/20 text-[#fe2c55] px-1.5 py-0.5 rounded">محظور</span>' : ""}
+              </td>
+              <td class="px-3 py-2.5 text-center font-bold text-[#25f4ee]">${r.loginCount || 1}</td>
+              <td class="px-3 py-2.5 text-[11px] text-neutral-300">${r.lastLogin || "-"}</td>
+              <td class="px-3 py-2.5 text-center whitespace-nowrap space-x-1 space-x-reverse">
+                <button data-inspect="${r.username}" class="inspect-user-btn text-[10px] bg-[#262626] hover:bg-[#343434] text-white px-2 py-1 rounded cursor-pointer">حسابه</button>
+                <button data-block="${r.username}" class="block-user-btn text-[10px] ${isBlocked ? "bg-emerald-600/25 text-emerald-300" : "bg-[#fe2c55]/20 text-[#fe2c55]"} px-2 py-1 rounded font-bold cursor-pointer">${isBlocked ? "فك الحظر" : "بلوك"}</button>
+              </td>
+            </tr>
+          `;
+        }).join("");
+
+        tableEl.querySelectorAll(".inspect-user-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const targetUser = btn.dataset.inspect;
+            const rec = loginRecords.find(x => x.username === targetUser);
+            const userVideos = videos.filter(v => v.creator === "@" + targetUser);
+            const userComments = videos.reduce((count, v) => count + v.comments.filter(c => c.user === "@" + targetUser).length, 0);
+            const inspector = document.getElementById("admin-user-inspector");
+            const body = document.getElementById("inspector-body");
+            inspector.classList.remove("hidden");
+            body.innerHTML = `
+              <div><strong class="text-white">الحساب:</strong> <span dir="ltr">@${targetUser}</span></div>
+              <div><strong class="text-white">عدد مرات الدخول:</strong> ${rec?.loginCount || 1}</div>
+              <div><strong class="text-white">آخر دخول:</strong> ${rec?.lastLogin || "-"}</div>
+              <div><strong class="text-white">الفيديوهات المنشورة:</strong> ${userVideos.length} | <strong class="text-white">التعليقات:</strong> ${userComments}</div>
+              <div><strong class="text-white">الحالة:</strong> ${blockedUsers.includes(targetUser) ? "محظور 🚫" : "نشط ✅"}</div>
+            `;
+          });
+        });
+
+        tableEl.querySelectorAll(".block-user-btn").forEach(btn => {
+          btn.addEventListener("click", () => toggleBlockUser(btn.dataset.block));
+        });
+      }
+
+      const topVideosEl = document.getElementById("stats-top-videos");
+      const sortedVideos = [...videos].sort((a, b) => (b.likes + b.laughs) - (a.likes + a.laughs));
+      topVideosEl.innerHTML = sortedVideos.map((v, idx) => `
+        <div class="flex items-center gap-3 bg-[#1e1e1e] p-2.5 rounded-xl border border-white/10">
+          <span class="w-6 h-6 rounded-full ${idx === 0 ? "bg-[#fe2c55]" : "bg-[#2e2e2e]"} text-white text-xs font-black flex items-center justify-center shrink-0">${idx + 1}</span>
+          <div class="w-9 h-9 rounded-lg bg-gradient-to-br ${v.gradient} flex items-center justify-center text-xl shrink-0">${v.mainEmoji}</div>
+          <div class="flex-1 min-w-0">
+            <p class="text-xs font-bold truncate">${v.caption}</p>
+            <span class="text-[10px] text-neutral-400" dir="ltr">${v.creator}</span>
+          </div>
+          <div class="text-left shrink-0 text-[10px] font-bold">
+            <div class="text-[#fe2c55]">❤️ ${formatNum(v.likes)}</div>
+            <div class="text-[#25f4ee]">😂 ${formatNum(v.laughs)}</div>
+          </div>
+          <button data-del-vid="${v.id}" class="del-vid-btn text-[10px] bg-[#fe2c55]/20 hover:bg-[#fe2c55]/30 text-[#fe2c55] px-2 py-1 rounded font-bold shrink-0 cursor-pointer">حذف</button>
+        </div>
+      `).join("");
+
+      topVideosEl.querySelectorAll(".del-vid-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const vidId = Number(btn.dataset.delVid);
+          videos = videos.filter(item => item.id !== vidId);
+          renderFeed();
+          renderExplore();
+          renderStats();
+          renderProfile();
+          showToast("تم حذف الفيديو 🗑️");
+        });
+      });
+    }
+
+    // Profile tab logic
+    document.querySelectorAll(".ptab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeProfileTab = btn.dataset.ptab;
+        document.querySelectorAll(".ptab-btn").forEach(b => {
+          const active = b.dataset.ptab === activeProfileTab;
+          b.classList.toggle("bg-white", active);
+          b.classList.toggle("text-black", active);
+          b.classList.toggle("bg-[#1a1a1a]", !active);
+          b.classList.toggle("text-neutral-300", !active);
+        });
+        renderProfile();
+      });
+    });
+
+    function renderProfile() {
+      const mineList = videos.filter(v => v.isMine || v.creator === "@" + currentUser);
+      const likedList = videos.filter(v => v.liked);
+      const savedList = videos.filter(v => v.saved);
+
+      document.getElementById("profile-posts-count").textContent = String(mineList.length);
+      document.getElementById("profile-likes-count").textContent = String(likedList.length);
+      document.getElementById("profile-saved-count").textContent = String(savedList.length);
+
+      let listToShow = mineList;
+      if (activeProfileTab === "liked") listToShow = likedList;
+      if (activeProfileTab === "saved") listToShow = savedList;
+
+      const grid = document.getElementById("profile-videos-grid");
+      if (listToShow.length === 0) {
+        grid.innerHTML = `<p class="col-span-full text-center text-xs text-neutral-400 py-8">لا توجد عناصر هنا بعد</p>`;
+        return;
+      }
+
+      grid.innerHTML = listToShow.map(v => `
+        <div class="rounded-2xl bg-gradient-to-b ${v.gradient} border border-white/10 p-3 h-36 flex flex-col justify-between">
+          <div class="text-2xl text-center">${v.mainEmoji}</div>
+          <p class="text-[11px] font-bold line-clamp-2 text-white">${v.caption}</p>
+        </div>
+      `).join("");
+    }
+
+    initFirebase();
+  </script>
+</body>
+</html>
